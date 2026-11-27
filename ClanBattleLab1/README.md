@@ -27,39 +27,6 @@ StartupUri = MainWindow.xaml) та окремий консольний ранн�
 (у вікні WPF не викликається; лишився як альтернативна демонстрація).
 
 
-
-
-
-  • Принципи SOLID:
-
-    - SRP: валідація (ClanValidator), зберігання поточного клану в пам'яті
-
-      (InMemoryClanRepository), генерація позицій (RandomSquadPositionGenerator),
-
-      вибір лідера (RandomLeaderSelector), звітність (BridgeClanSummaryWriter).
-
-    - OCP: нові раси, зброя чи декоратори додаються реалізацією інтерфейсів
-
-      без зміни ClanBattleService.
-
-    - LSP: взаємозамінні ISquadSizeProvider (RandomSquadSizeProvider,
-
-      FixedSquadSizeProvider) та рендерери IRenderer.
-
-    - ISP: вузькі інтерфейси IProgressReporter, IClanValidator, IClanRepository,
-
-      IClanSummaryWriter, ILeaderSelector, ISquadPositionGenerator.
-
-    - DIP: ClanBattleService отримує всі залежності через конструктор як
-
-      абстракції. Складання залежностей (composition root) виконується в
-
-      MainWindow.InitializeCompositionRoot(). Розмір загону у WPF-версії — від 3
-
-      до 6 бійців (RandomSquadSizeProvider(3, 6)).
-
-
-
   •  Твірні патерни:
 
     - Abstract Factory (ICharacterFactory: WarriorFactory, ElfFactory,
