@@ -1,0 +1,693 @@
+<Window x:Class="ClanBattleLab1.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Бій кланів (Battle of Clans)"
+        Width="1500" Height="920"
+        MinWidth="1180" MinHeight="750"
+        WindowStartupLocation="CenterScreen"
+        Background="#141824"
+        Foreground="#E8ECF2"
+        KeyDown="Window_KeyDown">
+
+    <Grid>
+        <!-- ==================== ОСНОВНИЙ ІГРОВИЙ ЕКРАН ==================== -->
+        <Grid x:Name="GameScreenGrid">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="92"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="38"/>
+            </Grid.RowDefinitions>
+
+            <!-- 1. ВЕРХНЯ ПАНЕЛЬ (HEADER + СТАТИСТИКА КАМПАНІЇ + КАРТКА ГЛАВИ КЛАНУ) -->
+            <Border Grid.Row="0" Background="#1E2538" BorderBrush="#4A5578" BorderThickness="0,0,0,2" Padding="12,6"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*" MinWidth="410"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Логотип, назва клану, скарбниця та фаза гри -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <Image x:Name="HeaderLogoImage" Width="56" Height="56" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <StackPanel VerticalAlignment="Center" MaxWidth="365">
+                            <TextBlock x:Name="HeaderClanNameText" Text="КЛАН: ЗАЛІЗНИЙ ЛЕГІОН"
+                                       FontSize="16.5" FontWeight="Bold" Foreground="#F5D061" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="HeaderStatsText" Text="Ваші війська: 0 | Ворог: 0 | Села: 0/4"
+                                       FontSize="11" Foreground="#A5B4FC" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="HeaderEconomyText" Text="💰 Золото: 120 | ⛓ Полон: 0 | 💀 Знищено: 0 | Хід #1"
+                                       FontSize="11" FontWeight="SemiBold" Foreground="#FDE047" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Картка Глави клану (Singleton) — розтягується та ніколи не обрізає текст і кнопку -->
+                    <Border Grid.Column="1" Background="#26314A" BorderBrush="#D4AF37" BorderThickness="1.5"
+                            CornerRadius="6" Padding="10,5" Margin="6,2" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Image x:Name="LeaderCrestImage" Grid.Column="0" Width="40" Height="40" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <Image x:Name="LeaderAvatarImage" Grid.Column="1" Width="38" Height="42" Stretch="UniformToFill" Margin="0,0,10,0" VerticalAlignment="Center"/>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,8,0">
+                                <TextBlock x:Name="LeaderTitleText" Text="★ ГЛАВА КЛАНУ: —"
+                                           FontSize="12.5" FontWeight="Bold" Foreground="#FFD700" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="LeaderDetailsText" Text="Натисніть «Нова битва» для генерації клану"
+                                           FontSize="11" Foreground="#E2E8F0" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="3" Content="👑 Досьє Глави" Style="{StaticResource FantasyButtonStyle}"
+                                    MinWidth="118" Padding="10,5" Margin="4,0,2,0" BorderThickness="2"
+                                    SnapsToDevicePixels="True" UseLayoutRounding="True"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Click="BtnShowLeaderDossier_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Кнопки карти, туману війни, журналу бою та керування вікном -->
+                    <Grid Grid.Column="2" Margin="6,0,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnToggleFog" Content="🌫 Туман: ВИМК" Style="{StaticResource FantasyButtonStyle}"
+                                    Padding="8,5" FontSize="11.5" Margin="0,0,4,0" ToolTip="Увімкнути/вимкнути Туман війни на карті"
+                                    Click="BtnToggleFogOfWar_Click"/>
+                            <Button x:Name="BtnToggleLogDrawer" Content="📜 Журнал" Style="{StaticResource FantasyButtonStyle}"
+                                    Padding="8,5" FontSize="11.5" Margin="0,0,4,0" ToolTip="Показати/сховати журнал бою та історію команд"
+                                    Click="BtnToggleLogDrawer_Click"/>
+                            <Button Content="🗺 Фон" Style="{StaticResource FantasyButtonStyle}"
+                                    Padding="8,5" FontSize="11.5" Margin="0,0,4,0" Click="BtnToggleMapTheme_Click"/>
+                            <Button Content="⤢ Екран" Style="{StaticResource FantasyButtonStyle}"
+                                    Padding="8,5" FontSize="11.5" Margin="0,0,4,0" Click="BtnToggleFullscreen_Click"/>
+                            <Button Content="☰ Меню" Style="{StaticResource FantasyButtonStyle}"
+                                    Padding="8,5" FontSize="11.5" Click="BtnOpenMainMenu_Click"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="4,0,0,0">
+                            <Button x:Name="BtnMinimize" Width="28" Height="28" Background="Transparent" BorderBrush="Transparent" Foreground="#E8ECF2" FontSize="14" ToolTip="Згорнути" Click="BtnMinimize_Click">—</Button>
+                            <Button x:Name="BtnMaximize" Width="28" Height="28" Background="Transparent" BorderBrush="Transparent" Foreground="#E8ECF2" FontSize="12" ToolTip="Розгорнути" Click="BtnMaximizeRestore_Click">☐</Button>
+                            <Button x:Name="BtnCloseWin" Width="28" Height="28" Background="Transparent" BorderBrush="Transparent" Foreground="#F87171" FontSize="14" ToolTip="Закрити" Click="BtnClose_Click">✕</Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- 2. ЦЕНТРАЛЬНА ОБЛАСТЬ (ЛІВА ПАНЕЛЬ КЕРУВАННЯ | ВЕЛИКА ТАКТИЧНА КАРТА НА ВЕСЬ ПРАВИЙ ПРОСТІР) -->
+            <Grid Grid.Row="1" Margin="10,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ==================== ЛІВА КОЛОНКА: КЕРУВАННЯ КЛАНОМ, COMMAND/UNDO, MEMENTO, ПОЛОН ТА ЕКІПІРУВАННЯ ==================== -->
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,10,0">
+                    <StackPanel>
+
+                        <!-- БЛОК 1: КАМПАНІЯ ТА СТРАТЕГІЯ ШІ ВОРОГА -->
+                        <Border Background="#1D2436" BorderBrush="#4A6FA5" BorderThickness="1.5" CornerRadius="7" Padding="10" Margin="0,0,0,7">
+                            <StackPanel>
+                                <TextBlock Text="1. КАМПАНІЯ ТА СТРАТЕГІЯ" FontWeight="Bold" FontSize="12" Foreground="#7DD3FC" Margin="0,0,0,5"/>
+
+                                <Grid Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Назва клану:" VerticalAlignment="Center" FontSize="11.5" Foreground="#CBD5E1" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtClanName" Grid.Column="1" Text="Залізний Легіон" Background="#111622" Foreground="White"
+                                             BorderBrush="#475569" Padding="5,3" FontSize="12"/>
+                                </Grid>
+
+                                <TextBlock Text="Характер і складність ШІ ворога:" FontSize="11" Foreground="#CBD5E1"/>
+                                <ComboBox x:Name="CmbEnemyAiStrategy" SelectedIndex="0" Margin="0,2,0,5" Padding="4,2"
+                                          SelectionChanged="CmbEnemyAiStrategy_SelectionChanged">
+                                    <ComboBoxItem Content="🔥 Агресивний (Фокус на слабких, +15% шкоди)"/>
+                                    <ComboBoxItem Content="🛡 Обережний (Ранній захист та відступ)"/>
+                                    <ComboBoxItem Content="🏘 Економічний (Захоплення мирних сіл)"/>
+                                </ComboBox>
+
+                                <Button Content="⚡ Нова битва / Згенерувати клан і ворога"
+                                        Style="{StaticResource FantasyButtonStyle}"
+                                        Background="#1E3A5F" BorderBrush="#38BDF8" Margin="0,2,0,0"
+                                        Click="BtnGenerateClan_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- БЛОК 2: БОЙОВІ ДІЇ, COMMAND (UNDO/REDO), MACROCOMMAND ТА ЧЕРГА -->
+                        <Border Background="#1D2436" BorderBrush="#F59E0B" BorderThickness="1.5" CornerRadius="7" Padding="10" Margin="0,0,0,7">
+                            <StackPanel>
+                                <TextBlock Text="2. НАКАЗИ, ІСТОРІЯ ТА ЧЕРГА" FontWeight="Bold" FontSize="12" Foreground="#FCD34D" Margin="0,0,0,5"/>
+
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,3,0">
+                                        <TextBlock Text="Цільовий загін:" FontSize="11" Foreground="#CBD5E1"/>
+                                        <ComboBox x:Name="CmbCommandTargetSquad" SelectedIndex="0" Margin="0,2,0,0" Padding="4,2">
+                                            <ComboBoxItem Content="Усі загони клану"/>
+                                            <ComboBoxItem Content="Загін Воїнів [W]"/>
+                                            <ComboBoxItem Content="Загін Ельфів [E]"/>
+                                            <ComboBoxItem Content="Загін Гномів [D]"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="3,0,0,0">
+                                        <TextBlock Text="Директива бою:" FontSize="11" Foreground="#CBD5E1"/>
+                                        <ComboBox x:Name="CmbBattleDirective" SelectedIndex="0" Margin="0,2,0,0" Padding="4,2"
+                                                  SelectionChanged="CmbBattleDirective_SelectionChanged">
+                                            <ComboBoxItem Content="⛓ Брати в полон (≤22 HP)"/>
+                                            <ComboBoxItem Content="🔥 Повне знищення (+шкода)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Рух у 4 сторони -->
+                                <UniformGrid Columns="4" Margin="0,2,0,4">
+                                    <Button Content="⬆ Вперед" Style="{StaticResource FantasyButtonStyle}" Margin="0,0,2,0" Click="BtnCommandForward_Click"/>
+                                    <Button Content="⬇ Назад" Style="{StaticResource FantasyButtonStyle}" Margin="2,0" Click="BtnCommandBackward_Click"/>
+                                    <Button Content="⬅ Вліво" Style="{StaticResource FantasyButtonStyle}" Margin="2,0" Click="BtnCommandLeft_Click"/>
+                                    <Button Content="➡ Вправо" Style="{StaticResource FantasyButtonStyle}" Margin="2,0,0,0" Click="BtnCommandRight_Click"/>
+                                </UniformGrid>
+
+                                <!-- Основні бойові дії -->
+                                <UniformGrid Columns="2" Margin="0,0,0,4">
+                                    <Button Content="⚔ Атакувати!" Style="{StaticResource ActionCommandButtonStyle}"
+                                            Background="#5C1D24" BorderBrush="#F87171" Margin="0,0,2,3" Click="BtnCommandFight_Click"/>
+                                    <Button Content="🛡 Оборона (+15 HP)" Style="{StaticResource ActionCommandButtonStyle}"
+                                            Background="#1E3A5F" BorderBrush="#60A5FA" Margin="2,0,0,3" Click="BtnCommandDefend_Click"/>
+                                    <Button Content="🏳 Відступ (+12 HP)" Style="{StaticResource ActionCommandButtonStyle}"
+                                            Background="#3B2F1E" BorderBrush="#FBBF24" Margin="0,0,2,3" Click="BtnCommandRetreat_Click"/>
+                                    <Button Content="🤖 Авто-дія бійців" Style="{StaticResource ActionCommandButtonStyle}"
+                                            Background="#1E3F2B" BorderBrush="#4ADE80" Margin="2,0,0,3" Click="BtnCommandAutoAct_Click"/>
+                                </UniformGrid>
+
+                                <!-- Спецздібність та Комбо-накази (MacroCommand) -->
+                                <Button Content="✨ Спецздібність раси (Крик / Залп / Землетрус)"
+                                        Style="{StaticResource FantasyButtonStyle}"
+                                        Background="#3B1D5E" BorderBrush="#C084FC" Margin="0,0,0,4"
+                                        Click="BtnCommandSpecialAbility_Click"/>
+
+                                <UniformGrid Columns="2" Margin="0,0,0,4">
+                                    <Button Content="⚡ Комбо: Відступ+Оборона" ToolTip="Відступити в тил + Стати в глуху оборону"
+                                            Style="{StaticResource FantasyButtonStyle}" FontSize="11" Margin="0,0,2,0"
+                                            Click="BtnMacroRetreatAndDefend_Click"/>
+                                    <Button Content="⚡ Комбо: Марш+Штурм" ToolTip="Крок уперед + Штурмова атака"
+                                            Style="{StaticResource FantasyButtonStyle}" FontSize="11" Margin="2,0,0,0"
+                                            Click="BtnMacroAdvanceAndFight_Click"/>
+                                </UniformGrid>
+
+                                <!-- Історія команд: Скасувати (Ctrl+Z) та Повторити (Ctrl+Y) -->
+                                <UniformGrid Columns="2" Margin="0,2,0,4">
+                                    <Button x:Name="BtnUndoCommand" Content="↩ Скасувати (Ctrl+Z)"
+                                            Style="{StaticResource FantasyButtonStyle}"
+                                            Background="#2D3748" BorderBrush="#93C5FD" Margin="0,0,2,0"
+                                            Click="BtnUndoCommand_Click"/>
+                                    <Button x:Name="BtnRedoCommand" Content="↪ Повторити (Ctrl+Y)"
+                                            Style="{StaticResource FantasyButtonStyle}"
+                                            Background="#2D3748" BorderBrush="#93C5FD" Margin="2,0,0,0"
+                                            Click="BtnRedoCommand_Click"/>
+                                </UniformGrid>
+
+                                <!-- Черга команд (Command Queue) -->
+                                <CheckBox x:Name="ChkQueuePlanningMode" Content="📋 Планувати накази в чергу (замість миттєвої дії)"
+                                          Foreground="#FDE047" FontSize="11" Margin="0,3,0,3"/>
+
+                                <UniformGrid Columns="2" Margin="0,0,0,4">
+                                    <Button x:Name="BtnExecuteQueue" Content="▶ Виконати чергу (0)"
+                                            Style="{StaticResource FantasyButtonStyle}"
+                                            Background="#14532D" BorderBrush="#4ADE80" FontSize="11.5" Margin="0,0,2,0"
+                                            Click="BtnExecutePlannedQueue_Click"/>
+                                    <Button Content="✕ Очистити чергу"
+                                            Style="{StaticResource FantasyButtonStyle}" FontSize="11.5" Margin="2,0,0,0"
+                                            Click="BtnClearPlannedQueue_Click"/>
+                                </UniformGrid>
+
+                                <CheckBox x:Name="ChkAutoEnemyTurn" Content="Ворог ходить автоматично у відповідь"
+                                          IsChecked="True" Foreground="#E2E8F0" FontSize="11" Margin="0,2,0,3"/>
+
+                                <Button Content="👹 Зробити хід ворожого клану (ШІ)"
+                                        Style="{StaticResource FantasyButtonStyle}"
+                                        Background="#3B1D38" BorderBrush="#C084FC"
+                                        Click="BtnEnemyTurn_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- БЛОК 3: ЧЕКПОІНТИ СТАНУ БИТВИ ТА JSON-ФАЙЛ -->
+                        <Border Background="#1D2436" BorderBrush="#38BDF8" BorderThickness="1.5" CornerRadius="7" Padding="10" Margin="0,0,0,7">
+                            <StackPanel>
+                                <TextBlock Text="3. ЧЕКПОІНТИ ТА ЗБЕРЕЖЕННЯ" FontWeight="Bold" FontSize="12" Foreground="#38BDF8" Margin="0,0,0,5"/>
+
+                                <UniformGrid Columns="2" Margin="0,0,0,4">
+                                    <Button Content="💾 Швидке збер. (F5)"
+                                            Style="{StaticResource FantasyButtonStyle}"
+                                            Background="#1E3A5F" BorderBrush="#38BDF8" Margin="0,0,2,2"
+                                            Click="BtnQuickSaveMemento_Click"/>
+                                    <Button Content="📂 Швидке зав. (F9)"
+                                            Style="{StaticResource FantasyButtonStyle}"
+                                            Background="#1E3A5F" BorderBrush="#7DD3FC" Margin="2,0,0,2"
+                                            Click="BtnQuickLoadMemento_Click"/>
+                                    <Button Content="📄 Експорт у JSON"
+                                            Style="{StaticResource FantasyButtonStyle}" FontSize="11.5" Margin="0,2,2,0"
+                                            Click="BtnSaveMementoJson_Click"/>
+                                    <Button Content="📥 Імпорт із JSON"
+                                            Style="{StaticResource FantasyButtonStyle}" FontSize="11.5" Margin="2,2,0,0"
+                                            Click="BtnLoadMementoJson_Click"/>
+                                </UniformGrid>
+
+                                <TextBlock Text="Список слотів збереження (вкл. автозбереження):" FontSize="11" Foreground="#CBD5E1" Margin="0,3,0,2"/>
+                                <ComboBox x:Name="CmbMementoSlots" SelectedIndex="0" Margin="0,0,0,4" Padding="4,2" FontSize="11"/>
+                                <Button Content="⏪ Відновити обраний чекпоінт зі списку"
+                                        Style="{StaticResource FantasyButtonStyle}" FontSize="11.5"
+                                        Click="BtnRestoreSelectedSlot_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- БЛОК 4: ПОЛОНЕНІ, ВЕРБУВАННЯ У ВІЙСЬКО ТА МИРНІ СЕЛА -->
+                        <Border Background="#1D2436" BorderBrush="#A855F7" BorderThickness="1.5" CornerRadius="7" Padding="10" Margin="0,0,0,7">
+                            <StackPanel>
+                                <TextBlock Text="4. ТАБІР ПОЛОНЕНИХ ТА МИРНІ СЕЛА" FontWeight="Bold" FontSize="12" Foreground="#D8B4FE" Margin="0,0,0,3"/>
+                                <TextBlock x:Name="TxtPrisonersCountLabel" Text="У таборі полонених: 0 бійців (Найм: 25 золота)"
+                                           FontSize="11" Foreground="#CBD5E1" Margin="0,0,0,4"/>
+
+                                <ListBox x:Name="LstPrisoners" Height="64" Background="#111622" Foreground="#FDE68A"
+                                         BorderBrush="#475569" FontSize="11" Margin="0,0,0,5"/>
+
+                                <UniformGrid Columns="2" Margin="0,0,0,3">
+                                    <Button Content="🤝 Найняти обраного"
+                                            Style="{StaticResource FantasyButtonStyle}"
+                                            Background="#2E1065" BorderBrush="#A855F7" Margin="0,0,2,0"
+                                            Click="BtnRecruitSelectedPrisoner_Click"/>
+                                    <Button Content="🤝 Найняти всіх"
+                                            Style="{StaticResource FantasyButtonStyle}"
+                                            Background="#2E1065" BorderBrush="#C084FC" Margin="2,0,0,0"
+                                            Click="BtnRecruitAllPrisoners_Click"/>
+                                </UniformGrid>
+
+                                <Button Content="🏘 Найняти добровольця із села (35 золота)"
+                                        Style="{StaticResource FantasyButtonStyle}"
+                                        Background="#1B4332" BorderBrush="#34D399" FontSize="11.5"
+                                        Click="BtnRecruitVillageMilitia_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- БЛОК 5: МОДИФІКАЦІЯ ЕКІПІРУВАННЯ -->
+                        <Border Background="#1D2436" BorderBrush="#10B981" BorderThickness="1.5" CornerRadius="7" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="5. МОДИФІКАЦІЯ ЕКІПІРУВАННЯ" FontWeight="Bold" FontSize="12" Foreground="#6EE7B7" Margin="0,0,0,5"/>
+
+                                <ComboBox x:Name="CmbDecoratorTarget" SelectedIndex="0" Margin="0,0,0,4" Padding="4,2">
+                                    <ComboBoxItem Content="Усі загони клану"/>
+                                    <ComboBoxItem Content="Загін Воїнів (Warriors)"/>
+                                    <ComboBoxItem Content="Загін Ельфів (Elves)"/>
+                                    <ComboBoxItem Content="Загін Гномів (Dwarves)"/>
+                                </ComboBox>
+
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CmbDecoratorColor" Grid.Column="0" SelectedIndex="0" Margin="0,0,5,0" Padding="4,2">
+                                        <ComboBoxItem Content="Багряний"/>
+                                        <ComboBoxItem Content="Смарагдовий"/>
+                                        <ComboBoxItem Content="Вогняно-золотий"/>
+                                        <ComboBoxItem Content="Кобальтовий"/>
+                                        <ComboBoxItem Content="Сріблясто-місячний"/>
+                                        <ComboBoxItem Content="Темний обсидіан"/>
+                                    </ComboBox>
+                                    <TextBox x:Name="TxtDecoratorHeight" Grid.Column="1" Text="188" Background="#111622" Foreground="White"
+                                             BorderBrush="#475569" Padding="4,2" TextAlignment="Center" ToolTip="Зріст у см"/>
+                                </Grid>
+
+                                <ComboBox x:Name="CmbDecoratorClothing" SelectedIndex="0" Margin="0,0,0,5" Padding="4,2">
+                                    <ComboBoxItem Content="Важка латна броня (+6 захисту)"/>
+                                    <ComboBoxItem Content="Плащ Духа Лісу (+6 захисту)"/>
+                                    <ComboBoxItem Content="Міфрілова кольчуга (+6 захисту)"/>
+                                    <ComboBoxItem Content="Королівський панцир (+6 захисту)"/>
+                                    <ComboBoxItem Content="Драконяча луска (+6 захисту)"/>
+                                </ComboBox>
+
+                                <UniformGrid Columns="2">
+                                    <Button Content="🎨 Додати риси"
+                                            Style="{StaticResource FantasyButtonStyle}"
+                                            Background="#1B4332" BorderBrush="#34D399" Margin="0,0,2,0"
+                                            Click="BtnApplyCustomDecorator_Click"/>
+                                    <Button Content="✨ Випадкові всім"
+                                            Style="{StaticResource FantasyButtonStyle}" Margin="2,0,0,0"
+                                            Click="BtnApplyRandomDecorators_Click"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ==================== ВЕЛИКА ТАКТИЧНА КАРТА ПОЛЯ БОЮ (24x14) НА ВЕСЬ ПРАВИЙ ПРОСТІР ==================== -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="172"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="#161C2C" BorderBrush="#475569" BorderThickness="1.5" CornerRadius="8" Padding="10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Заголовок карти у 3 окремих колонках Grid (ЗАПОБІГАЄ НАКЛАДАННЮ ТЕКСТУ!) -->
+                            <Grid Grid.Row="0" Margin="4,0,4,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="ТАКТИЧНА КАРТА ПОЛЯ БОЮ — РЕЛЬЄФ, СЕЛА, ПОЛОН ТА РІВНІ ДОСВІДУ"
+                                           FontWeight="Bold" FontSize="13" Foreground="#F3E5AB"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+
+                                <Border Grid.Column="1" Background="#1E293B" BorderBrush="#334155" BorderThickness="1"
+                                        CornerRadius="5" Padding="10,3" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="MapActionBannerText" Text="Хід гравця"
+                                               FontSize="12" FontWeight="SemiBold" Foreground="#38BDF8"
+                                               MaxWidth="250" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="−" Width="28" Height="26" Padding="0" Margin="0,0,4,0"
+                                            ToolTip="Віддалити карту (або прокрутіть коліщатко миші вниз)"
+                                            Style="{StaticResource FantasyButtonStyle}" Click="BtnZoomOut_Click"/>
+
+                                    <Slider x:Name="ZoomSlider" Minimum="0.6" Maximum="3.0" Value="1.0" Width="115"
+                                            SmallChange="0.1" LargeChange="0.25"
+                                            VerticalAlignment="Center" ValueChanged="ZoomSlider_ValueChanged"
+                                            ToolTip="Масштаб карти (також змінюється коліщатком миші безпосередньо над картою)"/>
+
+                                    <Button Content="+" Width="28" Height="26" Padding="0" Margin="4,0,6,0"
+                                            ToolTip="Наблизити карту (або прокрутіть коліщатко миші вгору)"
+                                            Style="{StaticResource FantasyButtonStyle}" Click="BtnZoomIn_Click"/>
+
+                                    <TextBlock x:Name="TxtZoomPercent" Text="100%" Width="42" FontSize="11.5" FontWeight="Bold" Foreground="#FDE047"
+                                               VerticalAlignment="Center" TextAlignment="Center"/>
+
+                                    <Button Content="100%" Padding="8,2" Margin="4,0,0,0" FontSize="11"
+                                            ToolTip="Скинути масштаб до 100%"
+                                            Style="{StaticResource FantasyButtonStyle}" Click="BtnZoomReset_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Карта + Висувна панель Журналу бою (за кнопкою «📜 Журнал») -->
+                            <Grid Grid.Row="1">
+                                <Border BorderBrush="#334155" BorderThickness="1.5" CornerRadius="6" ClipToBounds="True" Background="#0D121F">
+                                    <ScrollViewer x:Name="MapScrollViewer"
+                                                  HorizontalScrollBarVisibility="Auto"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  PreviewMouseWheel="MapScrollViewer_PreviewMouseWheel"
+                                                  MouseLeftButtonDown="MapScrollViewer_MouseLeftButtonDown"
+                                                  MouseMove="MapScrollViewer_MouseMove"
+                                                  MouseLeftButtonUp="MapScrollViewer_MouseLeftButtonUp"
+                                                  Cursor="SizeAll">
+                                        <Grid x:Name="BattlefieldContainer" SizeChanged="BattlefieldContainer_SizeChanged"
+                                              MinWidth="980" MinHeight="540">
+                                            <Grid.LayoutTransform>
+                                                <ScaleTransform x:Name="MapScaleTransform" ScaleX="1.0" ScaleY="1.0"/>
+                                            </Grid.LayoutTransform>
+                                            <Image x:Name="BattlefieldMapImage" Stretch="Fill" Opacity="0.52"/>
+                                            <Canvas x:Name="BattlefieldCanvas" Background="Transparent"/>
+                                        </Grid>
+                                    </ScrollViewer>
+                                </Border>
+
+                                <!-- Висувна панель Журналу Бою, схована за замовчуванням -->
+                                <Border x:Name="BattleLogDrawer" Width="390" HorizontalAlignment="Right"
+                                        Background="#EE131929" BorderBrush="#F59E0B" BorderThickness="2,0,0,0"
+                                        CornerRadius="0,6,6,0" Padding="10" Visibility="Collapsed">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                            <TextBlock Text="📜 ЖУРНАЛ БОЮ" FontWeight="Bold" FontSize="12" Foreground="#FCD34D" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Content="Очистити" Padding="6,2" FontSize="10.5" Margin="0,0,4,0"
+                                                        Style="{StaticResource FantasyButtonStyle}" Click="BtnClearBattleLog_Click"/>
+                                                <Button Content="✕" Width="26" Height="24" Padding="0" FontSize="11"
+                                                        Style="{StaticResource FantasyButtonStyle}" Click="BtnToggleLogDrawer_Click"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <TextBox x:Name="TxtBattleLog" Grid.Row="1"
+                                                 IsReadOnly="True"
+                                                 Background="#0B0F19" Foreground="#FDE68A"
+                                                 BorderBrush="#334155" BorderThickness="1"
+                                                 FontFamily="Consolas" FontSize="11"
+                                                 Padding="6"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 TextWrapping="Wrap"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <TextBlock Grid.Row="2" Margin="4,6,4,0" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap"
+                                       Text="🖱 Коліщатко миші — масштаб (60%–300%) | Затиснути ЛКМ — перетягування | Клік по бійцю — вибір загону | Значок ×N біля фішки — кількість бійців у клітинці | Рельєф: [🌲 Ліс] +захист Ельфам, [⛰ Гори] +захист Гномам, [🌊 Річка / 🌉 Міст] на Y=7"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Нижня вітрина трьох загонів -->
+                    <UniformGrid Grid.Row="1" Columns="3" Margin="0,8,0,0">
+                        <!-- Картка Загону Воїнів -->
+                        <Border Background="#1D2233" BorderBrush="#CD5C5C" BorderThickness="1.5" CornerRadius="7" Padding="8" Margin="0,0,5,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Image x:Name="ImgWarriorPortrait" Grid.Column="0" Stretch="Uniform" Width="88" Height="126" Margin="0,0,10,0"/>
+                                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <TextBlock x:Name="TxtWarriorDescription" Text="ЗАГІН ВОЇНІВ [W]" FontSize="11" Foreground="#E2E8F0" TextWrapping="Wrap" LineHeight="16"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+
+                        <!-- Картка Загону Ельфів -->
+                        <Border Background="#1D2233" BorderBrush="#3CB371" BorderThickness="1.5" CornerRadius="7" Padding="8" Margin="3,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Image x:Name="ImgElfPortrait" Grid.Column="0" Stretch="Uniform" Width="88" Height="126" Margin="0,0,10,0"/>
+                                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <TextBlock x:Name="TxtElfDescription" Text="ЗАГІН ЕЛЬФІВ [E]" FontSize="11" Foreground="#E2E8F0" TextWrapping="Wrap" LineHeight="16"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+
+                        <!-- Картка Загону Гномів -->
+                        <Border Background="#1D2233" BorderBrush="#4682B4" BorderThickness="1.5" CornerRadius="7" Padding="8" Margin="5,0,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Image x:Name="ImgDwarfPortrait" Grid.Column="0" Stretch="Uniform" Width="88" Height="126" Margin="0,0,10,0"/>
+                                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <TextBlock x:Name="TxtDwarfDescription" Text="ЗАГІН ГНОМІВ [D]" FontSize="11" Foreground="#E2E8F0" TextWrapping="Wrap" LineHeight="16"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </UniformGrid>
+                </Grid>
+            </Grid>
+
+            <!-- 3. НИЖНЯ ПАНЕЛЬ СТАТУСУ ТА ГАРЯЧИХ КЛАВІШ -->
+            <Border Grid.Row="2" Background="#1E2538" BorderBrush="#4A5578" BorderThickness="0,2,0,0" Padding="14,6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="StatusStageText" Grid.Column="0" Text="Готово до бою."
+                               Foreground="#93C5FD" FontWeight="SemiBold" FontSize="11.5" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#FDE047" FontSize="11"
+                               Text="[WASD/Стрілки] Рух | [F] Атака | [E] Оборона | [R] Відступ | [Q] Спецздібність | [Ctrl+Z/Y] Undo/Redo | [F5/F9] Збер./Зав. | [Коліщатко] Зум"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ==================== МОДАЛЬНЕ ВІКНО ДОСЬЄ ГЛАВИ КЛАНУ (БЕЗ НАКЛАДАННЯ ТА КРИВИХ РАМОК) ==================== -->
+        <Grid x:Name="LeaderDossierOverlay" Background="#B8090D16" Visibility="Collapsed"
+              MouseLeftButtonDown="LeaderDossierOverlay_MouseLeftButtonDown">
+            <Border Width="680" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Background="#182032" BorderBrush="#D4AF37" BorderThickness="2.5" CornerRadius="12" Padding="24,20">
+                <StackPanel>
+                    <!-- Шапка вікна Досьє -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Image x:Name="DossierCrestImage" Grid.Column="0" Width="42" Height="42" Stretch="Uniform" Margin="0,0,12,0"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="★ ОСОБИСТЕ ДОСЬЄ ГЛАВИ КЛАНУ ★" FontSize="16" FontWeight="Bold" Foreground="#FFD700"/>
+                            <TextBlock x:Name="DossierSubtitleText" Text="Верховний командувач війська" FontSize="11.5" Foreground="#93C5FD" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="✕" Width="32" Height="30" Padding="0" FontSize="13"
+                                Style="{StaticResource FantasyButtonStyle}" Click="BtnCloseLeaderDossier_Click"/>
+                    </Grid>
+
+                    <!-- Основний вміст Досьє: Ліворуч Портрет + Смужка HP, Праворуч Таблиця Характеристик -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="190"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Ліва картка з портретом та прогресом HP/XP -->
+                        <Border Grid.Column="0" Background="#111624" BorderBrush="#475569" BorderThickness="1.5"
+                                CornerRadius="8" Padding="10" Margin="0,0,16,0" VerticalAlignment="Top">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Border BorderBrush="#D4AF37" BorderThickness="1.5" CornerRadius="6" ClipToBounds="True" Width="156" Height="195">
+                                    <Image x:Name="DossierPortraitImage" Stretch="UniformToFill"/>
+                                </Border>
+
+                                <Border x:Name="DossierStateBadgeBorder" Background="#14532D" BorderBrush="#4ADE80" BorderThickness="1"
+                                        CornerRadius="4" Padding="8,3" Margin="0,10,0,6" HorizontalAlignment="Stretch">
+                                    <TextBlock x:Name="DossierStateBadgeText" Text="БОЄЗДАТНИЙ" FontSize="11" FontWeight="Bold"
+                                               Foreground="#F8FAFC" HorizontalAlignment="Center"/>
+                                </Border>
+
+                                <TextBlock x:Name="DossierHpBarLabel" Text="Здоров'я: 135 / 135 HP" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="#86EFAC" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <ProgressBar x:Name="DossierHpProgressBar" Height="10" Minimum="0" Maximum="135" Value="135"
+                                             Background="#1E293B" Foreground="#22C55E" BorderBrush="#334155"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Права таблиця детальних характеристик без жодних зсувів чи накладань -->
+                        <Border Grid.Column="1" Background="#131929" BorderBrush="#334155" BorderThickness="1.5"
+                                CornerRadius="8" Padding="14,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="155"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Ім'я та ID лідера:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierNameValue" Grid.Row="0" Grid.Column="1" Text="—" Foreground="#FFD700" FontWeight="Bold" FontSize="12.5" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Раса та загін:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierRaceValue" Grid.Row="1" Grid.Column="1" Text="—" Foreground="#F8FAFC" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Рівень та досвід:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierLevelValue" Grid.Row="2" Grid.Column="1" Text="—" Foreground="#38BDF8" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Захист (Броня):" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierDefenseValue" Grid.Row="3" Grid.Column="1" Text="—" Foreground="#6EE7B7" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Координати і рельєф:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierCoordsValue" Grid.Row="4" Grid.Column="1" Text="—" Foreground="#FDE047" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="Іменна зброя:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierWeaponValue" Grid.Row="5" Grid.Column="1" Text="—" Foreground="#FCA5A5" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="6" Grid.Column="0" Text="Спосіб пересування:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierMovementValue" Grid.Row="6" Grid.Column="1" Text="—" Foreground="#E2E8F0" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="7" Grid.Column="0" Text="Колір та зріст:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierAppearanceValue" Grid.Row="7" Grid.Column="1" Text="—" Foreground="#E2E8F0" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="8" Grid.Column="0" Text="Обладунки / Одяг:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierClothingValue" Grid.Row="8" Grid.Column="1" Text="—" Foreground="#C084FC" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+
+                                <TextBlock Grid.Row="9" Grid.Column="0" Text="Віддано наказів:" Foreground="#94A3B8" FontSize="12" Margin="0,4"/>
+                                <TextBlock x:Name="DossierCommandsValue" Grid.Row="9" Grid.Column="1" Text="—" Foreground="#F8FAFC" FontWeight="Bold" FontSize="12" TextWrapping="Wrap" Margin="0,4"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Кнопка закриття -->
+                    <Button Content="✔ Закрити досьє Глави" Width="220" HorizontalAlignment="Center"
+                            Style="{StaticResource FantasyButtonStyle}" Background="#1E3A5F" BorderBrush="#D4AF37"
+                            Margin="0,16,0,0" Padding="12,7" Click="BtnCloseLeaderDossier_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ==================== ОВЕРЛЕЙ ГОЛОВНОГО МЕНЮ (MAIN MENU) ==================== -->
+        <Grid x:Name="MainMenuOverlay" Background="#101420" Visibility="Visible">
+            <Image x:Name="MainMenuBgImage" Stretch="UniformToFill" Opacity="0.88"/>
+            <Border Background="#990B0F19"/>
+
+            <Border Width="520" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Background="#D9161D2F" BorderBrush="#D4AF37" BorderThickness="2" CornerRadius="14" Padding="32,26">
+                <StackPanel HorizontalAlignment="Center">
+                    <Image x:Name="MenuCrestLogoImage" Width="280" Height="190" Stretch="Uniform" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="ТАКТИЧНА СТРАТЕГІЯ «БІЙ КЛАНІВ»"
+                               FontSize="14.5" FontWeight="Bold" Foreground="#F5D061" HorizontalAlignment="Center" Margin="0,0,0,18"/>
+
+                    <!-- Кнопка ГРАТИ -->
+                    <Button Width="320" Height="74" Style="{StaticResource MenuPlaqueButtonStyle}"
+                            Margin="0,0,0,12" Click="BtnStartGame_Click">
+                        <Grid>
+                            <Image x:Name="BtnPlaySpriteImage" Stretch="Uniform"/>
+                            <TextBlock x:Name="BtnPlayFallbackText" Text="⚔ ГРАТИ"
+                                       FontSize="16" FontWeight="Bold" Foreground="#FFD700"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        </Grid>
+                    </Button>
+
+                    <!-- Кнопка НАЛАШТУВАННЯ -->
+                    <Button Width="320" Height="66" Style="{StaticResource MenuPlaqueButtonStyle}"
+                            Margin="0,0,0,12" Click="BtnShowArchitectureHelp_Click">
+                        <Grid>
+                            <Image x:Name="BtnSettingsSpriteImage" Stretch="Uniform"/>
+                            <TextBlock x:Name="BtnSettingsFallbackText" Text="⚙ НАЛАШТУВАННЯ"
+                                       FontSize="14" FontWeight="Bold" Foreground="#E2E8F0"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        </Grid>
+                    </Button>
+
+                    <!-- Кнопка ВИХІД -->
+                    <Button Width="320" Height="66" Style="{StaticResource MenuPlaqueButtonStyle}"
+                            Margin="0,0,0,4" Click="BtnExitApp_Click">
+                        <Grid>
+                            <Image x:Name="BtnExitSpriteImage" Stretch="Uniform"/>
+                            <TextBlock x:Name="BtnExitFallbackText" Text="🚪 ВИХІД"
+                                       FontSize="15" FontWeight="Bold" Foreground="#FCA5A5"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
